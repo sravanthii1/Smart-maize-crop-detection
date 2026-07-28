@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Editor and IDE folders
+.vscode/
+
+# Uploads and generated files
+uploads/
+
+# TensorFlow/Keras model checkpoints
+*.h5
+
+# OS files
+.DS_Store
+Thumbs.db
