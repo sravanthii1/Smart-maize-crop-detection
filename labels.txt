@@ -1,0 +1,4 @@
+Blight
+Common Rust
+Grey Leaf Spot
+Healthy

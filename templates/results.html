@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Disease Analysis Results - Maize Disease Detection</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .results-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            border-bottom: 3px solid #2ecc71;
+            padding-bottom: 15px;
+        }
+
+        .results-header h1 {
+            margin: 0;
+            color: #27ae60;
+            font-size: 2.5em;
+        }
+
+        .back-btn {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-size: 1em;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background-color 0.3s;
+        }
+
+        .back-btn:hover {
+            background-color: #2980b9;
+        }
+
+        .results-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .image-section {
+            text-align: center;
+        }
+
+        .image-section h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .image-section img {
+            max-width: 100%;
+            height: auto;
+            border: 3px solid #3498db;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .analysis-section {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .disease-info {
+            background: white;
+            padding: 20px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            border-left: 5px solid #e74c3c;
+        }
+
+        .disease-info h2 {
+            color: #c0392b;
+            margin: 0 0 10px 0;
+            font-size: 1.8em;
+        }
+
+        .disease-name {
+            color: #2c3e50;
+            font-weight: bold;
+            font-size: 1.3em;
+            margin: 5px 0;
+        }
+
+        .stage-badge {
+            display: inline-block;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-top: 10px;
+            font-size: 1.1em;
+        }
+
+        .stage-badge.early {
+            background-color: #f1c40f;
+            color: #2c3e50;
+        }
+
+        .stage-badge.mid {
+            background-color: #e67e22;
+            color: white;
+        }
+
+        .stage-badge.late {
+            background-color: #e74c3c;
+            color: white;
+        }
+
+        .stage-badge.healthy {
+            background-color: #27ae60;
+            color: white;
+        }
+
+        .description-section {
+            background: white;
+            padding: 20px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            border-left: 5px solid #3498db;
+        }
+
+        .description-section h3 {
+            color: #2980b9;
+            margin: 0 0 10px 0;
+            font-size: 1.2em;
+        }
+
+        .description-section p {
+            color: #2c3e50;
+            line-height: 1.6;
+            margin: 0;
+            font-size: 1em;
+        }
+
+        .treatment-section {
+            background: white;
+            padding: 20px;
+            border-radius: 6px;
+            border-left: 5px solid #16a085;
+        }
+
+        .treatment-section h3 {
+            color: #117a65;
+            margin: 0 0 10px 0;
+            font-size: 1.2em;
+        }
+
+        .treatment-section p {
+            color: #2c3e50;
+            line-height: 1.6;
+            margin: 0;
+            font-size: 1em;
+        }
+
+        .recommendations-section {
+            padding: 20px;
+            background: white;
+            border-radius: 6px;
+            border-left: 5px solid #8e44ad;
+            margin-top: 20px;
+            grid-column: 1 / -1;
+        }
+
+        .recommendations-section h3 {
+            color: #6c3483;
+            margin: 0 0 15px 0;
+            font-size: 1.3em;
+        }
+
+        .recommendations-section ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .recommendations-section li {
+            background: #f8f9fa;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border-left: 4px solid #8e44ad;
+            color: #2c3e50;
+            line-height: 1.5;
+            font-size: 0.95em;
+        }
+
+        .healthy-message {
+            background: linear-gradient(135deg, #27ae60 0%, #16a085 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 1.2em;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .results-content {
+                grid-template-columns: 1fr;
+            }
+
+            .recommendations-section {
+                grid-column: 1;
+            }
+
+            .results-header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .back-btn {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="results-container">
+        <!-- Header with Back Button -->
+        <div class="results-header">
+            <h1>🌽 Analysis Results</h1>
+            <a href="/" class="back-btn">← Back to Upload</a>
+        </div>
+
+        {% if not_maize %}
+        <!-- ===== NOT A MAIZE IMAGE ===== -->
+        <div class="not-maize-container">
+            <div class="not-maize-icon">🚫🌽</div>
+            <h2>Not a Maize Leaf Image</h2>
+            <p>The image you uploaded does not appear to be a maize (corn) leaf.</p>
+            <p>Please upload a <strong>clear photo of a maize leaf</strong> for accurate disease detection.</p>
+            {% if filename %}
+            <div class="not-maize-preview">
+                <p style="color:#999; font-size:0.9em; margin-bottom:8px;">Your uploaded image:</p>
+                <img src="{{ url_for('uploaded_file', filename=filename) }}" alt="Uploaded Image">
+            </div>
+            {% endif %}
+            <div class="not-maize-tips">
+                <h4>Tips for a good upload:</h4>
+                <ul>
+                    <li>📸 Make sure the image shows a maize/corn leaf clearly</li>
+                    <li>🌿 Leaf should take up most of the frame</li>
+                    <li>💡 Use good lighting, avoid blurry photos</li>
+                    <li>📐 Supported formats: JPG, JPEG, PNG</li>
+                </ul>
+            </div>
+            <a href="/" class="back-btn" style="display:inline-block; margin-top:20px; font-size:1.1em; padding:14px 35px;">← Try Again</a>
+        </div>
+
+        {% else %}
+        <!-- ===== VALID MAIZE IMAGE — RESULTS ===== -->
+        <!-- Results Content -->
+        <div class="results-content">
+            <!-- Image Section -->
+            <div class="image-section">
+                <h3>Uploaded Image</h3>
+                {% if filename %}
+                    <img src="{{ url_for('uploaded_file', filename=filename) }}" alt="Uploaded Image">
+                {% endif %}
+            </div>
+
+            <!-- Analysis Section -->
+            <div class="analysis-section">
+                {% if disease_key == 'Healthy' %}
+                    <div class="disease-info">
+                        <h2>✓ Status: Healthy</h2>
+                        <p class="disease-name">Your crop is healthy!</p>
+                        <span class="stage-badge healthy">HEALTHY</span>
+                    </div>
+                    <div class="description-section">
+                        <h3>Details:</h3>
+                        <p>{{ stage_description }}</p>
+                    </div>
+                {% else %}
+                    <!-- Disease Detected -->
+                    <div class="disease-info">
+                        <h2>⚠ Disease Detected</h2>
+                        <p class="disease-name">{{ prediction }}</p>
+                        <span class="stage-badge {{ disease_stage|lower }}">{{ disease_stage|upper }} STAGE</span>
+                    </div>
+
+                    <!-- Stage Description -->
+                    <div class="description-section">
+                        <h3>Stage Details:</h3>
+                        <p>{{ stage_description }}</p>
+                    </div>
+
+                    <!-- Treatment Recommendation -->
+                    <div class="treatment-section">
+                        <h3>Action Required:</h3>
+                        <p>{{ stage_treatment }}</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Pesticide Recommendations (if disease detected) -->
+        {% if disease_key and disease_key != 'Healthy' and pesticide_recommendations %}
+            <div class="recommendations-section">
+                <h3>💊 Recommended Crop Treatment Options</h3>
+                <ul>
+                    {% for item in pesticide_recommendations %}
+                        <li>{{ item }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+
+        <!-- Healthy Message -->
+        {% if disease_key == 'Healthy' %}
+            <div class="healthy-message">
+                <strong>Great News!</strong> Your crop shows no signs of disease. Continue regular field scouting and maintain good agronomic practices.
+            </div>
+        {% endif %}
+
+        <!-- Monthly Water Guidance Section -->
+        <div class="water-guidance-section">
+            <h2>💧 Monthly Water Level Requirements</h2>
+            <div class="water-buttons-container">
+                <button class="water-btn" onclick="showWaterMonth('January')">January</button>
+                <button class="water-btn" onclick="showWaterMonth('February')">February</button>
+                <button class="water-btn" onclick="showWaterMonth('March')">March</button>
+                <button class="water-btn" onclick="showWaterMonth('April')">April</button>
+                <button class="water-btn" onclick="showWaterMonth('May')">May</button>
+                <button class="water-btn" onclick="showWaterMonth('June')">June</button>
+                <button class="water-btn" onclick="showWaterMonth('July')">July</button>
+                <button class="water-btn" onclick="showWaterMonth('August')">August</button>
+                <button class="water-btn" onclick="showWaterMonth('September')">September</button>
+                <button class="water-btn" onclick="showWaterMonth('October')">October</button>
+                <button class="water-btn" onclick="showWaterMonth('November')">November</button>
+                <button class="water-btn" onclick="showWaterMonth('December')">December</button>
+            </div>
+            <div id="water-content" class="water-content"></div>
+        </div>
+
+        <!-- Detailed Medicine Dosages Section -->
+        <div class="medicine-dosage-section">
+            <h2>💊 Detailed Medicine Dosages</h2>
+            <div class="medicine-container">
+                <div class="medicine-card" onclick="toggleMedicine(this)">
+                    <div class="medicine-header">
+                        <h3>Mancozeb</h3>
+                        <span class="disease-tag">For: Blight</span>
+                    </div>
+                    <div class="medicine-summary">Click to see detailed dosage information</div>
+                    <div class="medicine-details" style="display:none;">
+                        <p><strong>Type:</strong> Contact Fungicide</p>
+                        <p><strong>Dosage per Hectare:</strong> 2-2.5 kg</p>
+                        <p><strong>Dosage per Liter:</strong> 2 grams per liter</p>
+                        <p><strong>Spray Volume:</strong> 500-1000 liters per hectare</p>
+                        <p><strong>Frequency:</strong> Every 7-10 days</p>
+                        <p><strong>Timing:</strong> Start at early symptoms or preventively</p>
+                        <h4>Application Steps:</h4>
+                        <ul>
+                            <li>Mix 2g powder with small amount of water to make paste</li>
+                            <li>Add paste to spray tank and stir well</li>
+                            <li>Fill spray tank with water completely</li>
+                            <li>Spray thoroughly covering all leaf surfaces (top and bottom)</li>
+                            <li>Best applied in early morning or late evening</li>
+                            <li>Do not spray during rain or within 24 hours of rainfall</li>
+                        </ul>
+                        <h4>Safety Measures:</h4>
+                        <ul>
+                            <li>Wear protective gloves and mask during mixing</li>
+                            <li>Wear full protective clothing including goggles</li>
+                            <li>Avoid inhalation of dust</li>
+                            <li>Wash hands and body after application</li>
+                            <li>Do not apply within 14 days of harvest</li>
+                            <li>Store in cool, dry place away from children</li>
+                        </ul>
+                        <p><strong>Storage:</strong> Keep in sealed container away from moisture</p>
+                        <p><strong>Cost Estimate:</strong> ₹200-300 per kg</p>
+                    </div>
+                </div>
+
+                <div class="medicine-card" onclick="toggleMedicine(this)">
+                    <div class="medicine-header">
+                        <h3>Azoxystrobin</h3>
+                        <span class="disease-tag">For: Blight, Gray Leaf Spot, Rust</span>
+                    </div>
+                    <div class="medicine-summary">Click to see detailed dosage information</div>
+                    <div class="medicine-details" style="display:none;">
+                        <p><strong>Type:</strong> Systemic Fungicide (Strobilurin)</p>
+                        <p><strong>Dosage per Hectare:</strong> 0.5-1 kg</p>
+                        <p><strong>Dosage per Liter:</strong> 0.5-1 gram per liter</p>
+                        <p><strong>Spray Volume:</strong> 500-1000 liters per hectare</p>
+                        <p><strong>Frequency:</strong> Every 7-14 days depending on weather</p>
+                        <p><strong>Timing:</strong> Use preventively or at early infection</p>
+                        <h4>Application Steps:</h4>
+                        <ul>
+                            <li>Dissolve 0.5-1g in small amount of water for spray tank</li>
+                            <li>Add to spray tank with water</li>
+                            <li>Stir until completely dissolved</li>
+                            <li>Ensure even distribution during spraying</li>
+                            <li>Apply when humidity is high (early morning preferred)</li>
+                            <li>Covers all leaf surfaces including undersides</li>
+                        </ul>
+                        <h4>Safety Measures:</h4>
+                        <ul>
+                            <li>Use gloves and protective eyewear</li>
+                            <li>Avoid prolonged skin contact</li>
+                            <li>Do not ingest or inhale product</li>
+                            <li>Wash hands thoroughly after handling</li>
+                            <li>Can be used up to 14 days before harvest</li>
+                            <li>Keep away from water sources during spraying</li>
+                        </ul>
+                        <p><strong>Storage:</strong> Cool, dry place protected from light</p>
+                        <p><strong>Cost Estimate:</strong> ₹400-500 per 100ml</p>
+                    </div>
+                </div>
+
+                <div class="medicine-card" onclick="toggleMedicine(this)">
+                    <div class="medicine-header">
+                        <h3>Propiconazole</h3>
+                        <span class="disease-tag">For: Common Rust</span>
+                    </div>
+                    <div class="medicine-summary">Click to see detailed dosage information</div>
+                    <div class="medicine-details" style="display:none;">
+                        <p><strong>Type:</strong> Systemic Fungicide (Triazole)</p>
+                        <p><strong>Dosage per Hectare:</strong> 0.3-0.5 kg</p>
+                        <p><strong>Dosage per Liter:</strong> 0.5 ml per liter (0.05%)</p>
+                        <p><strong>Spray Volume:</strong> 500-750 liters per hectare</p>
+                        <p><strong>Frequency:</strong> Every 10-14 days from rust pustule appearance</p>
+                        <h4>Application Steps:</h4>
+                        <ul>
+                            <li>Measure 0.5ml concentrate using calibrated syringe</li>
+                            <li>Add to 1 liter of water and mix thoroughly</li>
+                            <li>Scale up proportionally for larger spray volumes</li>
+                            <li>Spray uniformly to wet all leaf surfaces</li>
+                            <li>Apply during cool hours to avoid phytotoxicity</li>
+                            <li>Best result with 2-3 sprays spaced 10-14 days apart</li>
+                        </ul>
+                        <h4>Safety Measures:</h4>
+                        <ul>
+                            <li>Wear long sleeves and protective gloves</li>
+                            <li>Avoid breathing spray mist</li>
+                            <li>Do not spill concentrate on skin</li>
+                            <li>Shower after application</li>
+                            <li>Minimum 10 days before harvest</li>
+                            <li>Not recommended near water bodies</li>
+                        </ul>
+                        <p><strong>Storage:</strong> Sealed original container in shade</p>
+                        <p><strong>Cost Estimate:</strong> ₹600-800 per liter</p>
+                    </div>
+                </div>
+
+                <div class="medicine-card" onclick="toggleMedicine(this)">
+                    <div class="medicine-header">
+                        <h3>Tebuconazole</h3>
+                        <span class="disease-tag">For: Rust, Blight</span>
+                    </div>
+                    <div class="medicine-summary">Click to see detailed dosage information</div>
+                    <div class="medicine-details" style="display:none;">
+                        <p><strong>Type:</strong> Systemic Fungicide (Triazole)</p>
+                        <p><strong>Dosage per Hectare:</strong> 0.75-1 kg</p>
+                        <p><strong>Dosage per Liter:</strong> 0.75 ml per liter (0.075%)</p>
+                        <p><strong>Spray Volume:</strong> 500-1000 liters per hectare</p>
+                        <p><strong>Frequency:</strong> Every 10-14 days</p>
+                        <h4>Application Steps:</h4>
+                        <ul>
+                            <li>Dilute 0.75ml in 1 liter water</li>
+                            <li>Mix well to ensure uniform distribution</li>
+                            <li>Can be mixed with oil for better coverage</li>
+                            <li>Apply in evening for better absorption</li>
+                            <li>Spray must cover entire plant including stem</li>
+                            <li>Repeat application after 10-14 days if needed</li>
+                        </ul>
+                        <h4>Safety Measures:</h4>
+                        <ul>
+                            <li>Use protective equipment (gloves, goggles, mask)</li>
+                            <li>Avoid skin contact and inhalation</li>
+                            <li>Keep spray away from food and water sources</li>
+                            <li>Wash boots and equipment after use</li>
+                            <li>Wait minimum 7 days before harvest</li>
+                            <li>Store safely away from animal feed</li>
+                        </ul>
+                        <p><strong>Storage:</strong> Room temperature in original sealed container</p>
+                        <p><strong>Cost Estimate:</strong> ₹700-900 per liter</p>
+                    </div>
+                </div>
+
+                <div class="medicine-card" onclick="toggleMedicine(this)">
+                    <div class="medicine-header">
+                        <h3>Chlorothalonil</h3>
+                        <span class="disease-tag">For: Blight</span>
+                    </div>
+                    <div class="medicine-summary">Click to see detailed dosage information</div>
+                    <div class="medicine-details" style="display:none;">
+                        <p><strong>Type:</strong> Contact Fungicide</p>
+                        <p><strong>Dosage per Hectare:</strong> 2-2.5 kg</p>
+                        <p><strong>Dosage per Liter:</strong> 1.5-2 grams per liter</p>
+                        <p><strong>Spray Volume:</strong> 500-1000 liters per hectare</p>
+                        <p><strong>Frequency:</strong> Every 7-10 days</p>
+                        <h4>Application Steps:</h4>
+                        <ul>
+                            <li>Mix 1.5-2g powder thoroughly with small water amount</li>
+                            <li>Add to spray tank and fill with water</li>
+                            <li>Stir continuously during spraying</li>
+                            <li>Spray in morning or evening (not in hot sun)</li>
+                            <li>Ensure good coverage of leaf undersides</li>
+                            <li>Use mechanical agitation to maintain suspension</li>
+                        </ul>
+                        <h4>Safety Measures:</h4>
+                        <ul>
+                            <li>Wear full protective gear including respirator if powder</li>
+                            <li>Avoid inhalation and skin contact</li>
+                            <li>Do not allow spray to drift to non-target plants</li>
+                            <li>Wash hands and face after spraying</li>
+                            <li>Minimum 14 days before harvest</li>
+                            <li>Highly toxic to aquatic life - keep away from water</li>
+                        </ul>
+                        <p><strong>Storage:</strong> Cool dry place, away from moisture and light</p>
+                        <p><strong>Cost Estimate:</strong> ₹250-350 per kg</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}{# end not_maize else #}
+    </div>
+</div>
+
+<script>
+    // Water guidance data
+    const waterData = {
+        'January': {
+            level: 'Low (40-50mm)',
+            details: 'Winter season. Minimal irrigation needed. Only water if soil moisture is critically low. Monitor rainfall.',
+            guidelines: ['Check soil moisture before watering', 'Reduce irrigation frequency significantly', 'Take advantage of winter rains/dew', 'Avoid waterlogging in cold conditions']
+        },
+        'February': {
+            level: 'Low-Moderate (50-75mm)',
+            details: 'Late winter. Begin increasing water gradually. Prepare for growing season.',
+            guidelines: ['Gradually increase watering as days get longer', 'Monitor temperature rise', 'Prepare irrigation system for peak season', 'Ensure good drainage']
+        },
+        'March': {
+            level: 'Moderate (75-100mm)',
+            details: 'Spring season. Planting period begins. Steady water supply needed for germination.',
+            guidelines: ['Ensure consistent soil moisture for seed germination (60-70%)', 'Water 2-3 times per week depending on rainfall', 'Apply 25-30mm per irrigation', 'Avoid flooding which can cause seed rot']
+        },
+        'April': {
+            level: 'Moderate-High (100-125mm)',
+            details: 'Active growth phase. Seedlings need regular water. Establishment period critical.',
+            guidelines: ['Maintain soil moisture at 70-75%', 'Water 3-4 times per week', 'Apply 25mm per irrigation session', 'Monitor for disease due to high humidity']
+        },
+        'May': {
+            level: 'High (125-150mm)',
+            details: 'Peak vegetative growth. Intense water demand. Critical growth stage.',
+            guidelines: ['Maintain soil moisture at 75-80%', 'Water 4-5 times per week', 'Apply 30-35mm per irrigation', 'Heavy watering essential for plant growth', 'Monitor for waterlogging']
+        },
+        'June': {
+            level: 'Very High (150-175mm)',
+            details: 'Maximum growth phase. High evapotranspiration. Highest water demand.',
+            guidelines: ['Maintain consistent soil moisture (80%)', 'Water daily or every 2 days', 'Apply 35-40mm per irrigation', 'Watch for overwatering and root diseases', 'Ensure excellent drainage']
+        },
+        'July': {
+            level: 'Very High (150-175mm)',
+            details: 'Continued high requirement. Tasseling period. Critical for grain development.',
+            guidelines: ['Maintain 75-80% soil moisture', 'Water daily in dry periods', 'Apply 35-40mm per irrigation', 'This is critical stage - do not let plants stress', 'Monitor closely during drought']
+        },
+        'August': {
+            level: 'High (125-150mm)',
+            details: 'Grain filling stage. Water still critical but demand begins to reduce.',
+            guidelines: ['Maintain 70-75% soil moisture', 'Water 3-4 times per week', 'Apply 30-35mm per irrigation', 'Reduce water gradually as season progresses', 'Watch for premature drying']
+        },
+        'September': {
+            level: 'Moderate-High (100-125mm)',
+            details: 'Late grain fill and maturation. Reduce water to allow proper drying.',
+            guidelines: ['Reduce watering frequency to 2-3 times per week', 'Apply 25-30mm per irrigation', 'Allow slight soil drying between irrigations', 'Stress can improve grain quality', 'Prepare for harvest']
+        },
+        'October': {
+            level: 'Moderate (75-100mm)',
+            details: 'Approaching harvest. Reduced water for grain maturation.',
+            guidelines: ['Water only 1-2 times per week', 'Apply 20-25mm per irrigation', 'Allow soil to dry between waterings', 'Reduce disease risk through lower humidity', 'Focus on harvest preparation']
+        },
+        'November': {
+            level: 'Low-Moderate (50-75mm)',
+            details: 'Post-harvest period. Minimal irrigation. Prepare for winter.',
+            guidelines: ['Minimal watering after harvest', 'Monitor soil moisture only', 'Water occasionally if very dry', 'Prepare fields for next season', 'Improve soil in off-season']
+        },
+        'December': {
+            level: 'Low (40-50mm)',
+            details: 'Winter period. Dormancy. Minimal water requirements.',
+            guidelines: ['Minimal to no irrigation', 'Rely on rainfall and dew', 'Ensure good drainage for winter moisture', 'Plan for next season', 'Field maintenance only']
+        }
+    };
+
+    function showWaterMonth(month) {
+        const data = waterData[month];
+        const content = document.getElementById('water-content');
+        
+        let html = `
+            <div class="water-detail">
+                <h3>${month} Water Requirement</h3>
+                <div class="water-level-badge">${data.level}</div>
+                <p class="water-details-text">${data.details}</p>
+                <h4>Guidelines for ${month}:</h4>
+                <ul class="water-guidelines">
+        `;
+        
+        data.guidelines.forEach(guideline => {
+            html += `<li>${guideline}</li>`;
+        });
+        
+        html += `</ul></div>`;
+        content.innerHTML = html;
+    }
+
+    function toggleMedicine(card) {
+        const details = card.querySelector('.medicine-details');
+        const allCards = document.querySelectorAll('.medicine-card');
+        
+        // Close other cards
+        allCards.forEach(c => {
+            if (c !== card) {
+                c.querySelector('.medicine-details').style.display = 'none';
+            }
+        });
+        
+        // Toggle current card
+        if (details.style.display === 'none') {
+            details.style.display = 'block';
+            card.classList.add('active');
+        } else {
+            details.style.display = 'none';
+            card.classList.remove('active');
+        }
+    }
+
+    // Show first month by default
+    showWaterMonth('January');
+</script>
+
+<style>
+    /* Water Guidance Styles */
+    .water-guidance-section {
+        background: linear-gradient(135deg, #e8f8f5 0%, #d6eaea 100%);
+        padding: 30px;
+        border-radius: 8px;
+        border-left: 5px solid #17a2b8;
+        margin-top: 30px;
+        grid-column: 1 / -1;
+    }
+
+    .water-guidance-section h2 {
+        color: #0c5460;
+        margin: 0 0 20px 0;
+        font-size: 1.5em;
+    }
+
+    .water-buttons-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+    .water-btn {
+        background-color: #20c997;
+        color: white;
+        border: 2px solid transparent;
+        padding: 10px 15px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-weight: bold;
+        transition: all 0.3s;
+        font-size: 0.9em;
+    }
+
+    .water-btn:hover {
+        background-color: #1aa179;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .water-content {
+        background: white;
+        padding: 20px;
+        border-radius: 6px;
+    }
+
+    .water-detail h3 {
+        color: #0c5460;
+        margin: 0 0 15px 0;
+        font-size: 1.3em;
+    }
+
+    .water-level-badge {
+        display: inline-block;
+        background-color: #17a2b8;
+        color: white;
+        padding: 8px 15px;
+        border-radius: 20px;
+        font-weight: bold;
+        margin-bottom: 15px;
+    }
+
+    .water-details-text {
+        color: #2c3e50;
+        line-height: 1.6;
+        margin: 15px 0;
+        font-size: 1em;
+    }
+
+    .water-detail h4 {
+        color: #0c5460;
+        margin: 20px 0 10px 0;
+        font-size: 1.1em;
+    }
+
+    .water-guidelines {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .water-guidelines li {
+        background: #f0f7f8;
+        padding: 10px;
+        margin: 8px 0;
+        border-left: 4px solid #17a2b8;
+        color: #2c3e50;
+        border-radius: 3px;
+    }
+
+    /* Medicine Dosage Styles */
+    .medicine-dosage-section {
+        padding: 30px;
+        background: linear-gradient(135deg, #fef5e7 0%, #fdeada 100%);
+        border-radius: 8px;
+        border-left: 5px solid #f39c12;
+        margin-top: 30px;
+        grid-column: 1 / -1;
+    }
+
+    .medicine-dosage-section h2 {
+        color: #7d6608;
+        margin: 0 0 20px 0;
+        font-size: 1.5em;
+    }
+
+    .medicine-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 20px;
+    }
+
+    .medicine-card {
+        background: white;
+        border-radius: 8px;
+        padding: 20px;
+        cursor: pointer;
+        transition: all 0.3s;
+        border: 2px solid transparent;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .medicine-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        border-color: #f39c12;
+    }
+
+    .medicine-card.active {
+        border-color: #f39c12;
+        background: #fffbf0;
+    }
+
+    .medicine-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+        margin-bottom: 10px;
+    }
+
+    .medicine-header h3 {
+        margin: 0;
+        color: #7d6608;
+        font-size: 1.3em;
+    }
+
+    .disease-tag {
+        background: #f39c12;
+        color: white;
+        padding: 4px 10px;
+        border-radius: 12px;
+        font-size: 0.8em;
+        white-space: nowrap;
+        font-weight: bold;
+    }
+
+    .medicine-summary {
+        color: #999;
+        font-size: 0.9em;
+        font-style: italic;
+        margin-bottom: 10px;
+    }
+
+    .medicine-details {
+        color: #2c3e50;
+        line-height: 1.6;
+        font-size: 0.95em;
+    }
+
+    .medicine-details p {
+        margin: 10px 0;
+    }
+
+    .medicine-details h4 {
+        color: #7d6608;
+        margin: 15px 0 10px 0;
+        font-size: 1em;
+    }
+
+    .medicine-details ul {
+        list-style: none;
+        padding: 0;
+        margin: 10px 0;
+    }
+
+    .medicine-details li {
+        background: #f8f9fa;
+        padding: 8px 10px;
+        margin: 5px 0;
+        border-left: 3px solid #f39c12;
+        border-radius: 2px;
+    }
+
+    @media (max-width: 768px) {
+        .water-buttons-container {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .medicine-container {
+            grid-template-columns: 1fr;
+        }
+
+        .water-guidance-section,
+        .medicine-dosage-section {
+            padding: 20px;
+        }
+    }
+</style>
